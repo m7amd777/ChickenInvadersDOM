@@ -17,10 +17,19 @@ const bulletSpeed = 10;
 let bullets = [];
 
 let score = 0;
+let lives = 3;
 
 const gameScreen = document.getElementById("game-screen");
 const scoreElement = document.getElementById("score");
 const livesElement = document.getElementById("lives");
+
+// try {
+//   const live1 = document.querySelector(".lives");
+//   console.log(live1);
+//   live1.textContent = "lives: pppp";
+// } catch(err) {
+//   console.log(err)
+// }
 
 document.addEventListener("keydown", handleKeyDown);
 document.addEventListener("keyup", handleKeyUp);
@@ -125,7 +134,13 @@ function checkCollisions() {
       playerY < enemy.y + enemySize &&
       playerY + playerSize > enemy.y
     ) {
-      gameOver();
+      console.log("asknasnajnksnakjsnajsnks");
+      enemy.y = gameHeight + 200;
+
+      lives--;
+      if (lives < 0) {
+        gameOver();
+      }
     }
   });
 }
@@ -167,7 +182,7 @@ function renderScore() {
 }
 
 function renderLives() {
-  scoreElement.textContent = "Lives: " + lives;
+  livesElement.textContent = "Lives: " + lives;
 }
 
 function gameOver() {
