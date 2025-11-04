@@ -18,6 +18,7 @@ let bullets = [];
 
 let score = 0;
 let lives = 3;
+let paused = false;
 
 const gameScreen = document.getElementById("game-screen");
 const scoreElement = document.getElementById("score");
@@ -44,6 +45,20 @@ function handleKeyDown(event) {
     isMovingRight = true;
   } else if (event.code === "Space") {
     shoot();
+  } else if (event.code === "Escape") {
+    console.log("esscape");
+    menu();
+  }
+}
+
+function menu() {
+  if (!paused) {
+    paused = true;
+    clearInterval(gameInterval);
+    gameInterval = null;
+  } else if (paused) {
+    paused = false;
+    gameInterval = setInterval(updateGame, 20);
   }
 }
 
