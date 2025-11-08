@@ -1,0 +1,6 @@
+we added a framerate indicator (  it runs at 60 so we will have to look at this again)
+fixed the chicken to drop and move left to ritgh 
+added a 3 min time 
+also a wave if he shoot all the targets
+added a dealy between each bullet 
+make the chicken shoot randmoly ( need to be fixed more)
