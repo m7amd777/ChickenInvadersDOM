@@ -1,0 +1,74 @@
+import C from "./constants.js";
+
+const gameScreen = document.getElementById("game-screen");
+const scoreElement = document.getElementById("score");
+const livesElement = document.getElementById("lives");
+
+function clearScreenKeepPlayer() {
+  const player = document.getElementById("player");
+  gameScreen.innerHTML = "";
+  if (player) gameScreen.appendChild(player);
+}
+
+function renderPlayer(playerX, playerY) {
+  let player = document.getElementById("player");
+  if (!player) {
+    player = document.createElement("div");
+    player.id = "player";
+    gameScreen.appendChild(player);
+  }
+  player.style.left = playerX + "px";
+  player.style.top = playerY + "px";
+}
+
+function renderBullets(bullets) {
+  bullets.forEach((b) => {
+    const e = document.createElement("div");
+    e.className = "bullet";
+    e.style.left = b.x + "px";
+    e.style.top = b.y + "px";
+    gameScreen.appendChild(e);
+  });
+}
+
+function renderEnemyBullets(enemyBullets) {
+  enemyBullets.forEach((b) => {
+    const e = document.createElement("div");
+    e.className = "bullet";
+    e.style.left = b.x + "px";
+    e.style.top = b.y + "px";
+    e.style.background = "#ff0055";
+    e.style.boxShadow = "0 0 6px rgba(255,0,85,0.9)";
+    gameScreen.appendChild(e);
+  });
+}
+
+function renderEnemies(enemies) {
+  enemies.forEach((enemy) => {
+    const el = document.createElement("div");
+    el.className = "enemy";
+    el.style.left = enemy.x + "px";
+    el.style.top = enemy.y + "px";
+    gameScreen.appendChild(el);
+  });
+}
+
+function renderHUD(score, lives, wave, timerText, fps) {
+  if (scoreElement) scoreElement.textContent = "Score: " + score;
+  if (livesElement) livesElement.textContent = "Lives: " + lives;
+  const waveEl = document.getElementById("wave");
+  if (waveEl) waveEl.textContent = "Wave: " + wave;
+  const timerEl = document.getElementById("timer");
+  if (timerEl) timerEl.textContent = timerText;
+  const fpsEl = document.getElementById("fps");
+  if (fpsEl) fpsEl.textContent = "FPS: " + fps;
+}
+
+export {
+  clearScreenKeepPlayer,
+  renderPlayer,
+  renderBullets,
+  renderEnemyBullets,
+  renderEnemies,
+  renderHUD,
+};

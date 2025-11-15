@@ -1,0 +1,223 @@
+import C from "./constants.js";
+
+let playerX = C.gameWidth / 2 - C.playerSize / 2;
+let playerY = C.gameHeight - C.playerSize - 20;
+let isMovingLeft = false;
+let isMovingRight = false;
+
+// Shooting control
+const shootCooldown = 300;
+let lastShotTime = 0;
+let spaceKeyHeld = false;
+
+// Game state
+let bullets = [];
+let enemyBullets = [];
+let enemies = [];
+let enemyDirection = 1;
+let enemyFormationReached = false;
+let enemyShootTimers = [];
+
+let score = 0;
+let lives = 3;
+let wave = 1;
+
+// Shooting timing
+let shootingDelay = C.baseShootingDelay;
+let lastShootingWindowStart = 0;
+
+function initializeEnemies() {
+  enemies = [];
+  enemyFormationReached = false;
+  enemyShootTimers = [];
+
+  shootingDelay = C.baseShootingDelay / (1 + (wave - 1) * 0.3);
+
+  const totalWidth =
+    C.enemyCols * C.enemySize + (C.enemyCols - 1) * C.enemySpacing;
+  const startX = (C.gameWidth - totalWidth) / 2;
+
+  for (let row = 0; row < C.enemyRows; row++) {
+    for (let col = 0; col < C.enemyCols; col++) {
+      enemies.push({
+        x: startX + col * (C.enemySize + C.enemySpacing),
+        y: C.enemyStartY + row * (C.enemySize + C.enemySpacing),
+        targetY: C.enemyTargetY + row * (C.enemySize + C.enemySpacing),
+      });
+      enemyShootTimers.push(Date.now() + Math.random() * shootingDelay);
+    }
+  }
+  lastShootingWindowStart = Date.now();
+}
+
+function movePlayer() {
+  if (isMovingLeft && playerX > 0) playerX -= C.playerSpeed;
+  if (isMovingRight && playerX < C.gameWidth - C.playerSize)
+    playerX += C.playerSpeed;
+}
+
+function shoot() {
+  const now = Date.now();
+  if (now - lastShotTime >= shootCooldown) {
+    bullets.push({
+      x: playerX + C.playerSize / 2 - C.bulletSize / 2,
+      y: playerY - C.bulletSize,
+    });
+    lastShotTime = now;
+  }
+}
+
+function moveBullets() {
+  bullets = bullets.filter((b) => b.y > 0);
+  bullets.forEach((b) => (b.y -= C.bulletSpeed));
+}
+
+function moveEnemies() {
+  if (!enemyFormationReached) {
+    let allReached = true;
+    enemies.forEach((e) => {
+      if (e.y < e.targetY) {
+        e.y += 1;
+        allReached = false;
+      }
+    });
+    if (allReached) {
+      enemyFormationReached = true;
+      const now = Date.now();
+      enemyShootTimers = enemies.map(() => now + Math.random() * shootingDelay);
+      lastShootingWindowStart = now;
+    }
+  } else {
+    let hitEdge = false;
+    enemies.forEach((e) => {
+      e.x += enemyDirection * C.enemyHorizontalSpeed;
+      if (e.x <= 0 || e.x >= C.gameWidth - C.enemySize) hitEdge = true;
+    });
+    if (hitEdge) {
+      enemyDirection *= -1;
+      enemies.forEach((e) => (e.x += enemyDirection * C.enemyHorizontalSpeed));
+    }
+  }
+  enemies = enemies.filter((e) => e.y < C.gameHeight + 100);
+}
+
+function enemyShoot() {
+  if (!enemyFormationReached) return;
+  const now = Date.now();
+  const sinceWindow = now - lastShootingWindowStart;
+  if (sinceWindow < C.shootingWindowDuration) {
+    enemies.forEach((enemy, idx) => {
+      if (now >= enemyShootTimers[idx]) {
+        enemyBullets.push({
+          x: enemy.x + C.enemySize / 2 - C.bulletSize / 2,
+          y: enemy.y + C.enemySize,
+        });
+        enemyShootTimers[idx] = now + shootingDelay + Math.random() * 1000;
+      }
+    });
+  } else {
+    lastShootingWindowStart = now;
+    enemyShootTimers = enemies.map(() => now + Math.random() * shootingDelay);
+  }
+}
+
+function moveEnemyBullets() {
+  enemyBullets = enemyBullets.filter((b) => b.y < C.gameHeight);
+  enemyBullets.forEach((b) => (b.y += C.enemyBulletSpeed));
+}
+
+function checkCollisions(onWaveCleared, onGameOver) {
+  // player bullets -> enemies
+  bullets.forEach((bullet, bi) => {
+    enemies.forEach((enemy, ei) => {
+      if (
+        bullet.x < enemy.x + C.enemySize &&
+        bullet.x + C.bulletSize > enemy.x &&
+        bullet.y < enemy.y + C.enemySize &&
+        bullet.y + C.bulletSize > enemy.y
+      ) {
+        bullets.splice(bi, 1);
+        enemies.splice(ei, 1);
+        enemyShootTimers.splice(ei, 1);
+        score++;
+        if (enemies.length === 0) {
+          wave++;
+          initializeEnemies();
+          if (typeof onWaveCleared === "function") onWaveCleared();
+        }
+      }
+    });
+  });
+
+  // enemy bullets -> player
+  enemyBullets.forEach((b, bi) => {
+    if (
+      b.x < playerX + C.playerSize &&
+      b.x + C.bulletSize > playerX &&
+      b.y < playerY + C.playerSize &&
+      b.y + C.bulletSize > playerY
+    ) {
+      enemyBullets.splice(bi, 1);
+      lives--;
+      if (lives <= 0) {
+        if (typeof onGameOver === "function") onGameOver();
+      }
+    }
+  });
+
+  // player <-> enemy collisions
+  enemies.forEach((enemy, ei) => {
+    if (
+      playerX + C.playerSize > enemy.x &&
+      playerX < enemy.x + C.enemySize &&
+      playerY < enemy.y + C.enemySize &&
+      playerY + C.playerSize > enemy.y
+    ) {
+      enemies.splice(ei, 1);
+      enemyShootTimers.splice(ei, 1);
+      lives--;
+      if (lives <= 0) {
+        if (typeof onGameOver === "function") onGameOver();
+      }
+    }
+  });
+}
+
+const Entities = {
+  // state getter
+  get state() {
+    return {
+      playerX,
+      playerY,
+      bullets,
+      enemies,
+      enemyBullets,
+      score,
+      lives,
+      wave,
+    };
+  },
+  // controls
+  setLeft: (v) => (isMovingLeft = v),
+  setRight: (v) => (isMovingRight = v),
+  setSpaceHeld: (v) => (spaceKeyHeld = v),
+  shoot,
+  // lifecycle
+  initializeEnemies,
+  movePlayer,
+  moveBullets,
+  moveEnemies,
+  enemyShoot,
+  moveEnemyBullets,
+  checkCollisions,
+  // allow main to manipulate some values if needed
+  _internal: {
+    setPlayerPos: (x, y) => {
+      playerX = x;
+      playerY = y;
+    },
+    getPlayerPos: () => ({ playerX, playerY }),
+  },
+};
+
+export default Entities;
