@@ -42,18 +42,48 @@ let frameCount = 0;
 let lastFpsUpdate = Date.now();
 let animationFrameId = null;
 let paused = false;
+let menuVisible = false;
+
+// Frame timing for 75 FPS minimum
+let lastFrameTime = 0;
+let deltaTime = 0;
+const targetFPS = 75;
+const frameInterval = 1000 / targetFPS; // ~13.33ms between frames
+let accumulator = 0;
+
+// Get menu elements
+const pauseMenu = document.getElementById('pause-menu');
+const continueBtn = document.getElementById('continue-btn');
+const restartBtn = document.getElementById('restart-btn');
 
 // Expose menu toggle to input module
 window.toggleMenu = toggleMenu;
+window.menuVisible = false;
 
 // Initialize
 Entities.initializeEnemies();
 initInput();
+initMenuEvents();
 
-gameLoop();
+gameLoop(0);
 
-function gameLoop() {
-  updateGame();
+function gameLoop(currentTime) {
+  // Calculate delta time
+  deltaTime = currentTime - lastFrameTime;
+  lastFrameTime = currentTime;
+  
+  // Accumulate time for frame rate control
+  accumulator += deltaTime;
+  
+  // Only update if enough time has passed (75+ FPS control)
+  if (accumulator >= frameInterval) {
+    if (!paused && !menuVisible) {
+      updateGame(deltaTime);
+    }
+    accumulator -= frameInterval;
+  }
+  
+  // Always request next frame to maintain smooth loop
   animationFrameId = requestAnimationFrame(gameLoop);
 }
 
@@ -68,23 +98,27 @@ function updateTimer() {
   }
 }
 
-function updateGame() {
+function updateGame(deltaTime) {
   frameCount++;
   const now = Date.now();
   if (now - lastFpsUpdate >= 1000) {
     fps = Math.round(frameCount / ((now - lastFpsUpdate) / 1000));
     frameCount = 0;
     lastFpsUpdate = now;
+    
+    // Log FPS to console for monitoring
+    console.log(`Current FPS: ${fps}, Target: ${targetFPS}+`);
   }
 
   updateTimer();
 
+  // Pass deltaTime to entities for smooth, framerate-independent motion
   Render.clearScreenKeepPlayer();
-  Entities.movePlayer();
-  Entities.moveBullets();
-  Entities.moveEnemies();
-  Entities.enemyShoot();
-  Entities.moveEnemyBullets();
+  Entities.movePlayer(deltaTime);
+  Entities.moveBullets(deltaTime);
+  Entities.moveEnemies(deltaTime);
+  Entities.enemyShoot(deltaTime);
+  Entities.moveEnemyBullets(deltaTime);
 
   Entities.checkCollisions(
     () => {},
@@ -107,15 +141,42 @@ function updateGame() {
 
 function toggleMenu() {
   if (!paused) {
-    paused = true;
+    showMenu();
+  } else {
+    hideMenu();
+  }
+}
+
+function showMenu() {
+  paused = true;
+  menuVisible = true;
+  window.menuVisible = true;
+  pauseMenu.classList.remove('hidden');
+  if (animationFrameId) {
     cancelAnimationFrame(animationFrameId);
     animationFrameId = null;
-  } else {
-    paused = false;
-    lastTimerUpdate = Date.now();
-    lastFpsUpdate = Date.now();
-    gameLoop();
   }
+}
+
+function hideMenu() {
+  paused = false;
+  menuVisible = false;
+  window.menuVisible = false;
+  pauseMenu.classList.add('hidden');
+  lastTimerUpdate = Date.now();
+  lastFpsUpdate = Date.now();
+  lastFrameTime = performance.now(); // Reset frame timing
+  accumulator = 0; // Reset accumulator
+  gameLoop(performance.now());
+}
+
+function restartGame() {
+  location.reload();
+}
+
+function initMenuEvents() {
+  continueBtn.addEventListener('click', hideMenu);
+  restartBtn.addEventListener('click', restartGame);
 }
 
 function endGame() {
