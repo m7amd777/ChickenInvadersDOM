@@ -50,6 +50,35 @@ function initializeEnemies() {
   lastShootingWindowStart = Date.now();
 }
 
+function resetGame() {
+  // Reset player position
+  playerX = C.gameWidth / 2 - C.playerSize / 2;
+  playerY = C.gameHeight - C.playerSize - 20;
+  isMovingLeft = false;
+  isMovingRight = false;
+
+  // Reset shooting state
+  lastShotTime = 0;
+  spaceKeyHeld = false;
+
+  // Clear all bullets and enemies
+  bullets = [];
+  enemyBullets = [];
+  enemies = [];
+  enemyDirection = 1;
+  enemyFormationReached = false;
+  enemyShootTimers = [];
+
+  // Reset game stats
+  score = 0;
+  lives = 3;
+  wave = 1;
+
+  // Reset shooting timing
+  shootingDelay = C.baseShootingDelay;
+  lastShootingWindowStart = 0;
+}
+
 function movePlayer() {
   if (isMovingLeft && playerX > 0) playerX -= C.playerSpeed;
   if (isMovingRight && playerX < C.gameWidth - C.playerSize)
@@ -204,6 +233,7 @@ const Entities = {
   shoot,
   // lifecycle
   initializeEnemies,
+  resetGame,
   movePlayer,
   moveBullets,
   moveEnemies,

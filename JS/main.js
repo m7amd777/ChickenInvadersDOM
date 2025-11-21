@@ -43,6 +43,7 @@ let lastFpsUpdate = Date.now();
 let animationFrameId = null;
 let paused = false;
 let menuVisible = false;
+let gameStarted = false;
 
 // Frame timing for 75 FPS minimum
 let lastFrameTime = 0;
@@ -56,16 +57,56 @@ const pauseMenu = document.getElementById('pause-menu');
 const continueBtn = document.getElementById('continue-btn');
 const restartBtn = document.getElementById('restart-btn');
 
+const mainMenu = document.getElementById('main-menu');
+const startGameBtn = document.getElementById('start-game-btn');
+
+const gameOverMenu = document.getElementById('game-over-menu');
+const backToMenuBtn = document.getElementById('back-to-menu-btn');
+const finalScoreElement = document.getElementById('final-score');
+const wavesReachedElement = document.getElementById('waves-reached');
+const timeSurvivedElement = document.getElementById('time-survived');
+
 // Expose menu toggle to input module
 window.toggleMenu = toggleMenu;
 window.menuVisible = false;
+window.gameStarted = false;
 
 // Initialize
-Entities.initializeEnemies();
+// Don't initialize entities yet - wait for game start
 initInput();
 initMenuEvents();
 
-gameLoop(0);
+// Show main menu first, don't start game loop yet
+showMainMenu();
+
+function startGame() {
+  gameStarted = true;
+  window.gameStarted = true;
+  hideMainMenu();
+  
+  // Reset everything for a fresh start
+  Entities.resetGame();
+  Render.clearScreen();
+  
+  // Reset key states for clean start
+  if (typeof window.resetAllKeys === "function") {
+    window.resetAllKeys();
+  }
+  
+  // Initialize enemies after reset
+  Entities.initializeEnemies();
+  
+  // Reset game timing
+  timeRemaining = C.gameDuration;
+  lastTimerUpdate = Date.now();
+  lastFpsUpdate = Date.now();
+  lastFrameTime = performance.now();
+  accumulator = 0;
+  frameCount = 0;
+  fps = 0;
+  
+  gameLoop(performance.now());
+}
 
 function gameLoop(currentTime) {
   // Calculate delta time
@@ -77,7 +118,7 @@ function gameLoop(currentTime) {
   
   // Only update if enough time has passed (75+ FPS control)
   if (accumulator >= frameInterval) {
-    if (!paused && !menuVisible) {
+    if (gameStarted && !paused && !menuVisible) {
       updateGame(deltaTime);
     }
     accumulator -= frameInterval;
@@ -140,72 +181,140 @@ function updateGame(deltaTime) {
 }
 
 function toggleMenu() {
+  if (!gameStarted) return; // Don't allow pause menu if game hasn't started
+  
   if (!paused) {
-    showMenu();
+    showPauseMenu();
   } else {
-    hideMenu();
+    hidePauseMenu();
   }
 }
 
-function showMenu() {
+function showMainMenu() {
+  gameStarted = false;
+  window.gameStarted = false;
+  menuVisible = true;
+  window.menuVisible = true;
+  mainMenu.classList.remove('hidden');
+}
+
+function hideMainMenu() {
+  mainMenu.classList.add('hidden');
+  menuVisible = false;
+  window.menuVisible = false;
+}
+
+function showPauseMenu() {
   paused = true;
   menuVisible = true;
   window.menuVisible = true;
   pauseMenu.classList.remove('hidden');
-  if (animationFrameId) {
-    cancelAnimationFrame(animationFrameId);
-    animationFrameId = null;
+  
+  // Reset key states when pausing to prevent stuck keys
+  if (typeof window.resetAllKeys === "function") {
+    window.resetAllKeys();
   }
 }
 
-function hideMenu() {
+function hidePauseMenu() {
   paused = false;
   menuVisible = false;
   window.menuVisible = false;
   pauseMenu.classList.add('hidden');
   lastTimerUpdate = Date.now();
   lastFpsUpdate = Date.now();
-  lastFrameTime = performance.now(); // Reset frame timing
-  accumulator = 0; // Reset accumulator
-  gameLoop(performance.now());
+  lastFrameTime = performance.now();
+  accumulator = 0;
+  
+  // Reset key states when resuming to ensure clean state
+  if (typeof window.resetAllKeys === "function") {
+    window.resetAllKeys();
+  }
+}
+
+function showGameOverMenu() {
+  gameStarted = false;
+  window.gameStarted = false;
+  menuVisible = true;
+  window.menuVisible = true;
+  
+  const state = Entities.state;
+  const totalGameTime = C.gameDuration;
+  const timeElapsed = totalGameTime - timeRemaining;
+  const minutes = Math.floor(timeElapsed / 60);
+  const seconds = timeElapsed % 60;
+  
+  // Update game over menu with final stats
+  finalScoreElement.textContent = `Final Score: ${state.score}`;
+  wavesReachedElement.textContent = `Waves Reached: ${state.wave}`;
+  timeSurvivedElement.textContent = `Time Survived: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  
+  gameOverMenu.classList.remove('hidden');
+}
+
+function hideGameOverMenu() {
+  gameOverMenu.classList.add('hidden');
+  menuVisible = false;
+  window.menuVisible = false;
 }
 
 function restartGame() {
-  location.reload();
+  // Reset everything for a fresh start
+  Entities.resetGame();
+  Render.clearScreen();
+  
+  // Reset key states to prevent stuck keys
+  if (typeof window.resetAllKeys === "function") {
+    window.resetAllKeys();
+  }
+  
+  // Reset all game timing and state
+  timeRemaining = C.gameDuration;
+  lastTimerUpdate = Date.now();
+  lastFpsUpdate = Date.now();
+  lastFrameTime = performance.now();
+  accumulator = 0;
+  frameCount = 0;
+  fps = 0;
+  paused = false;
+  menuVisible = false;
+  gameStarted = true;
+  
+  window.menuVisible = false;
+  window.gameStarted = true;
+  
+  // Hide any open menus
+  pauseMenu.classList.add('hidden');
+  gameOverMenu.classList.add('hidden');
+  
+  // Initialize enemies and start game
+  Entities.initializeEnemies();
+  gameLoop(performance.now());
 }
 
 function initMenuEvents() {
-  continueBtn.addEventListener('click', hideMenu);
+  // Pause menu events
+  continueBtn.addEventListener('click', hidePauseMenu);
   restartBtn.addEventListener('click', restartGame);
+  
+  // Main menu events
+  startGameBtn.addEventListener('click', startGame);
+  
+  // Game over menu events
+  backToMenuBtn.addEventListener('click', () => {
+    hideGameOverMenu();
+    showMainMenu();
+  });
 }
 
 function endGame() {
   cancelAnimationFrame(animationFrameId);
-  alert(
-    "Time's Up!\n\nFinal Score: " +
-      Entities.state.score +
-      "\nWaves Completed: " +
-      (Entities.state.wave - 1) +
-      "\nEnemies Defeated: " +
-      Entities.state.score
-  );
-  location.reload();
+  showGameOverMenu();
 }
 
 function gameOver() {
   cancelAnimationFrame(animationFrameId);
-  alert(
-    "Game Over!\n\nFinal Score: " +
-      Entities.state.score +
-      "\nWaves Reached: " +
-      Entities.state.wave +
-      "\nTime Remaining: " +
-      Math.floor(timeRemaining / 60) +
-      ":" +
-      (timeRemaining % 60 < 10 ? "0" : "") +
-      (timeRemaining % 60)
-  );
-  location.reload();
+  showGameOverMenu();
 }
 
 export default {};

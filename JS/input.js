@@ -19,6 +19,11 @@ function handleKeyDown(event) {
     return; // Don't process other inputs while menu is open
   }
 
+  // Check if game has started
+  if (!window.gameStarted) {
+    return; // Don't process game inputs if game hasn't started
+  }
+
   // Prevent key repeat by checking if key is already pressed
   if (event.code === "ArrowLeft" && !keyStates.left) {
     keyStates.left = true;
@@ -37,11 +42,8 @@ function handleKeyDown(event) {
 }
 
 function handleKeyUp(event) {
-  // Don't process key up events while menu is open
-  if (window.menuVisible) {
-    return;
-  }
-
+  // Always process key up events to prevent stuck keys
+  // Even when menu is open, we need to reset key states
   if (event.code === "ArrowLeft") {
     keyStates.left = false;
     Entities.setLeft(false);
@@ -54,17 +56,23 @@ function handleKeyUp(event) {
   }
 }
 
+function resetAllKeys() {
+  // Reset all key states and entity states
+  keyStates.left = false;
+  keyStates.right = false;
+  keyStates.space = false;
+  Entities.setLeft(false);
+  Entities.setRight(false);
+  Entities.setSpaceHeld(false);
+}
+
 export function initInput() {
   document.addEventListener("keydown", handleKeyDown);
   document.addEventListener("keyup", handleKeyUp);
   
   // Handle window focus loss to reset key states
-  window.addEventListener("blur", () => {
-    keyStates.left = false;
-    keyStates.right = false;
-    keyStates.space = false;
-    Entities.setLeft(false);
-    Entities.setRight(false);
-    Entities.setSpaceHeld(false);
-  });
+  window.addEventListener("blur", resetAllKeys);
+  
+  // Expose resetAllKeys globally for pause/resume functionality
+  window.resetAllKeys = resetAllKeys;
 }

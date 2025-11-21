@@ -10,6 +10,10 @@ function clearScreenKeepPlayer() {
   if (player) gameScreen.appendChild(player);
 }
 
+function clearScreen() {
+  gameScreen.innerHTML = "";
+}
+
 function renderPlayer(playerX, playerY) {
   let player = document.getElementById("player");
   if (!player) {
@@ -66,6 +70,7 @@ function renderHUD(score, lives, wave, timerText, fps) {
 
 export {
   clearScreenKeepPlayer,
+  clearScreen,
   renderPlayer,
   renderBullets,
   renderEnemyBullets,
