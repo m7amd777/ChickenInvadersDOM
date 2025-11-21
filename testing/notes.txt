@@ -1,0 +1,22 @@
+what i am tryna do is that i NEED 
+
+TO DO THE FOLLOWING
+
+align animation with multiple assets -done
+fix its size- done
+
+
+integrate it into the game loop
+increase its size
+
+#chicken {
+  /* Use correct relative path from this CSS file to the image in ../images/ */
+  background-image: url("/testing/chickensprite.png");
+  width: calc(435px * 0.2);
+  height: calc(319px * 0.2);
+  position: absolute;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  background-size: calc(435px * 6 *0.2) calc(319px*6*0.2);
+  /* display: inline-block; */
+}

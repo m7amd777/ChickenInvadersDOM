@@ -13,16 +13,72 @@ p {
 }
 
 
-#chicken {
+
+
+.chicken {
   /* Use correct relative path from this CSS file to the image in ../images/ */
   background-image: url("/testing/chickensprite.png");
-  width: 435px;
-  height: 319px;
+  width: calc(435px * 0.2);
+  height: calc(319px * 0.2);
+  position: absolute;
   background-position: 0 0;
   background-repeat: no-repeat;
-  display: inline-block;
+  background-size: calc(435px * 6 *0.2) calc(319px*6*0.2);
+  /* display: inline-block; */
 }
 
+#game-screen {
+    position: relative;
+    width:600px;
+    height:400px;
+    border:1px solid #000;
+    background-color: #fff;
+}
+
+
+
+#player{
+    position: absolute;
+    top:340px;
+    left:180px;
+    width:50px;
+    height:60px;
+    background-image: url('/images/ship.png');
+    background-size:cover;
+}
+
+.enemy {
+    position: absolute;
+    width: 40px;
+    height:40px;
+    background-image: url('/images/chicken.png');
+    background-size: cover;
+}
+
+.bullet {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #ffdd57;
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(255,221,87,.9);
+}
+
+#score{
+    position:absolute;
+    top:20px;
+    left: 20px;
+    font-size:18px;
+    color: #000;
+}
+
+#lives {
+    position: absolute;
+    top:20px;
+    right:20px;
+    font-size:18px;
+    color: #000;
+}
 
 
 
