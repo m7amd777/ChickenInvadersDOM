@@ -10,8 +10,8 @@ const C = {
   enemyHorizontalSpeed: 1.5,
   enemyBulletSpeed: 4,
 
-  enemyRows: 4,
-  enemyCols: 4,
+  enemyRows: 3,
+  enemyCols: 6,
   enemySpacing: 20,
   enemyStartY: -200,
   enemyTargetY: 50,

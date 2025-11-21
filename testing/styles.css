@@ -1,0 +1,28 @@
+body {
+    display: flex;
+    justify-content:center;
+    align-items: center;
+    height: 100vh;
+    margin:0;
+    background-color: #fff;
+    font-family: Arial, Helvetica, sans-serif;    
+}
+
+p {
+    color: red;
+}
+
+
+#chicken {
+  /* Use correct relative path from this CSS file to the image in ../images/ */
+  background-image: url("/testing/chickensprite.png");
+  width: 435px;
+  height: 319px;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  display: inline-block;
+}
+
+
+
+
