@@ -10,16 +10,6 @@ body {
 }
 
 
-#game-screen {
-    position: relative;
-    width:600px;
-    height:400px;
-    border:1px solid #000;
-    background-color: #fff;
-}
-
-
-
 #player{
     position: absolute;
     top:340px;
@@ -31,11 +21,13 @@ body {
 }
 
 .enemy {
-    position: absolute;
-    width: 40px;
-    height:40px;
-    background-image: url('/images/chicken.png');
-    background-size: cover;
+  background-image: url("/images/chickensprite.png");
+  width: calc(435px * 0.2);
+  height: calc(319px * 0.2);
+  position: absolute;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  background-size: calc(435px * 6 *0.2) calc(319px*6*0.2);
 }
 
 .bullet {
@@ -61,6 +53,10 @@ body {
     right:20px;
     font-size:18px;
     color: #000;
+}
+
+#wave {
+    color: white;
 }
 
 /* Menu Styles */
@@ -157,4 +153,124 @@ body {
 
 .menu-btn:active {
     transform: translateY(1px);
+}
+
+
+
+
+#game-screen {
+    position: relative;
+    width:1000px;
+    height:100%;
+    border:1px solid #000;
+    /* background-color: #fff; */
+    background: linear-gradient(to bottom, #000000 0%, #0a0a1a 50%, #000000 100%);
+}
+
+
+/* Create multiple layers of stars for depth */
+#game-screen::before,
+#game-screen::after {
+  content: '';
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  pointer-events: none;
+}
+
+/* Small distant stars - faster movement */
+#game-screen::before {
+  background-image: 
+    radial-gradient(2px 2px at 20% 30%, white, transparent),
+    radial-gradient(2px 2px at 60% 70%, white, transparent),
+    radial-gradient(1px 1px at 50% 50%, white, transparent),
+    radial-gradient(1px 1px at 80% 10%, white, transparent),
+    radial-gradient(2px 2px at 90% 60%, white, transparent),
+    radial-gradient(1px 1px at 33% 85%, white, transparent),
+    radial-gradient(1px 1px at 75% 40%, white, transparent),
+    radial-gradient(2px 2px at 15% 90%, white, transparent);
+  background-size: 200% 200%;
+  background-repeat: repeat;
+  animation: starsMove 20s linear infinite;
+  opacity: 0.8;
+}
+
+/* Larger closer stars - slower movement for parallax effect */
+#game-screen::after {
+  background-image: 
+    radial-gradient(3px 3px at 10% 20%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(2px 2px at 40% 60%, rgba(200, 220, 255, 0.8), transparent),
+    radial-gradient(3px 3px at 70% 15%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(2px 2px at 85% 75%, rgba(220, 230, 255, 0.8), transparent),
+    radial-gradient(3px 3px at 25% 45%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(2px 2px at 95% 35%, rgba(200, 220, 255, 0.8), transparent);
+  background-size: 300% 300%;
+  background-repeat: repeat;
+  animation: starsMove 35s linear infinite;
+  opacity: 0.6;
+}
+
+/* Scrolling animation for stars */
+@keyframes starsMove {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(50%);
+  }
+}
+
+/* Optional: Add twinkling effect to some stars */
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* For additional star layers with JavaScript (optional enhancement) */
+.star-layer {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  animation: starFall linear infinite;
+}
+
+@keyframes starFall {
+  from {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+/* Shooting stars (rare) */
+.shooting-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: linear-gradient(45deg, white, transparent);
+  border-radius: 50%;
+  filter: blur(1px);
+  animation: shootingStar 3s linear;
+}
+
+@keyframes shootingStar {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-300px, 300px);
+    opacity: 0;
+  }
 }

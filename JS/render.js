@@ -14,6 +14,14 @@ function clearScreen() {
   gameScreen.innerHTML = "";
 }
 
+// function createRandomStar() {
+//   const star = document.createElement("div");
+//   star.className = "star-layer";
+//   star.style.left = Math.random() * 100 + "%";
+//   star.style.animationDuration = Math.random() * 3 + 2 + "s";
+//   gameScreen.appendChild(star);
+// }
+
 function renderPlayer(playerX, playerY) {
   let player = document.getElementById("player");
   if (!player) {
@@ -47,12 +55,16 @@ function renderEnemyBullets(enemyBullets) {
   });
 }
 
-function renderEnemies(enemies) {
+function renderEnemies(enemies, row, col) {
+  const pos = `-${col * C.sprite_width * C.sprite_scale}px -${
+    row * C.sprite_height * C.sprite_scale
+  }px`;
   enemies.forEach((enemy) => {
     const el = document.createElement("div");
     el.className = "enemy";
     el.style.left = enemy.x + "px";
     el.style.top = enemy.y + "px";
+    el.style.backgroundPosition = pos;
     gameScreen.appendChild(el);
   });
 }
@@ -76,4 +88,5 @@ export {
   renderEnemyBullets,
   renderEnemies,
   renderHUD,
+  // createRandomStar,
 };

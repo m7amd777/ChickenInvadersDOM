@@ -19,7 +19,7 @@ let enemyFormationReached = false;
 let enemyShootTimers = [];
 
 let score = 0;
-let lives = 3;
+let lives = 10000;
 let wave = 1;
 
 // Shooting timing
@@ -34,15 +34,15 @@ function initializeEnemies() {
   shootingDelay = C.baseShootingDelay / (1 + (wave - 1) * 0.3);
 
   const totalWidth =
-    C.enemyCols * C.enemySize + (C.enemyCols - 1) * C.enemySpacing;
+    C.enemyCols * C.enemyWidth + (C.enemyCols - 1) * C.enemySpacing;
   const startX = (C.gameWidth - totalWidth) / 2;
 
   for (let row = 0; row < C.enemyRows; row++) {
     for (let col = 0; col < C.enemyCols; col++) {
       enemies.push({
-        x: startX + col * (C.enemySize + C.enemySpacing),
-        y: C.enemyStartY + row * (C.enemySize + C.enemySpacing),
-        targetY: C.enemyTargetY + row * (C.enemySize + C.enemySpacing),
+        x: startX + col * (C.enemyWidth + C.enemySpacing),
+        y: C.enemyStartY + row * (C.enemyHeight + C.enemySpacing),
+        targetY: C.enemyTargetY + row * (C.enemyHeight + C.enemySpacing),
       });
       enemyShootTimers.push(Date.now() + Math.random() * shootingDelay);
     }
@@ -71,7 +71,7 @@ function resetGame() {
 
   // Reset game stats
   score = 0;
-  lives = 3;
+  lives = 10000;
   wave = 1;
 
   // Reset shooting timing
@@ -120,7 +120,7 @@ function moveEnemies() {
     let hitEdge = false;
     enemies.forEach((e) => {
       e.x += enemyDirection * C.enemyHorizontalSpeed;
-      if (e.x <= 0 || e.x >= C.gameWidth - C.enemySize) hitEdge = true;
+      if (e.x <= 0 || e.x >= C.gameWidth - C.enemyWidth) hitEdge = true;
     });
     if (hitEdge) {
       enemyDirection *= -1;
@@ -138,8 +138,8 @@ function enemyShoot() {
     enemies.forEach((enemy, idx) => {
       if (now >= enemyShootTimers[idx]) {
         enemyBullets.push({
-          x: enemy.x + C.enemySize / 2 - C.bulletSize / 2,
-          y: enemy.y + C.enemySize,
+          x: enemy.x + C.enemyWidth / 2 - C.bulletSize / 2,
+          y: enemy.y + C.enemyHeight,
         });
         enemyShootTimers[idx] = now + shootingDelay + Math.random() * 1000;
       }
@@ -160,9 +160,9 @@ function checkCollisions(onWaveCleared, onGameOver) {
   bullets.forEach((bullet, bi) => {
     enemies.forEach((enemy, ei) => {
       if (
-        bullet.x < enemy.x + C.enemySize &&
+        bullet.x < enemy.x + C.enemyWidth &&
         bullet.x + C.bulletSize > enemy.x &&
-        bullet.y < enemy.y + C.enemySize &&
+        bullet.y < enemy.y + C.enemyHeight &&
         bullet.y + C.bulletSize > enemy.y
       ) {
         bullets.splice(bi, 1);
@@ -198,8 +198,8 @@ function checkCollisions(onWaveCleared, onGameOver) {
   enemies.forEach((enemy, ei) => {
     if (
       playerX + C.playerSize > enemy.x &&
-      playerX < enemy.x + C.enemySize &&
-      playerY < enemy.y + C.enemySize &&
+      playerX < enemy.x + C.enemyWidth &&
+      playerY < enemy.y + C.enemyHeight &&
       playerY + C.playerSize > enemy.y
     ) {
       enemies.splice(ei, 1);

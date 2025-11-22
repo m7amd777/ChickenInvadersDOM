@@ -1,9 +1,17 @@
 const C = {
-  gameWidth: 600,
-  gameHeight: 400,
+  sprite_scale: 0.2,
+  gameWidth: 1000,
+  gameHeight: 900,
   playerSize: 60,
   bulletSize: 10,
   enemySize: 40,
+  enemyWidth:435 * 0.2,
+  enemyHeight: 319* 0.2,
+
+  sprite_boxes:6,
+  sprite_width:435,
+  sprite_height:319,
+
 
   playerSpeed: 5,
   bulletSpeed: 10,

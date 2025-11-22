@@ -11,7 +11,7 @@ waveElement.style.top = "20px";
 waveElement.style.left = "50%";
 waveElement.style.transform = "translateX(-50%)";
 waveElement.style.fontSize = "18px";
-waveElement.style.color = "#000";
+waveElement.style.color = "#white";
 document.body.appendChild(waveElement);
 
 const timerElement = document.createElement("p");
@@ -44,6 +44,10 @@ let animationFrameId = null;
 let paused = false;
 let menuVisible = false;
 let gameStarted = false;
+
+//making sprite frames
+let totalSpriteFrames = C.sprite_boxes* C.sprite_boxes
+let currentFrame = 0
 
 // Frame timing for 75 FPS minimum
 let lastFrameTime = 0;
@@ -170,7 +174,11 @@ function updateGame(deltaTime) {
   Render.renderPlayer(state.playerX, state.playerY);
   Render.renderBullets(state.bullets);
   Render.renderEnemyBullets(state.enemyBullets);
-  Render.renderEnemies(state.enemies);
+
+  currentFrame = (currentFrame + 1) % totalSpriteFrames;
+  const col = currentFrame % C.sprite_boxes;
+  const row = Math.floor(currentFrame / C.sprite_boxes);
+  Render.renderEnemies(state.enemies, row,col);
 
   const minutes = Math.floor(timeRemaining / 60);
   const seconds = timeRemaining % 60;
