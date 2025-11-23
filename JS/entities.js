@@ -98,7 +98,10 @@ function movePlayer() {
 function shoot() {
   const now = Date.now();
   if (now - lastShotTime >= shootCooldown) {
+    let bul = document.createElement('div')
+    bul.className = 'bullet'
     bullets.push({
+      elem: bul,
       x: playerX + C.playerSize / 2 - C.bulletSize / 2,
       y: playerY - C.bulletSize,
     });
@@ -147,7 +150,10 @@ function enemyShoot() {
   if (sinceWindow < C.shootingWindowDuration) {
     enemies.forEach((enemy, idx) => {
       if (now >= enemyShootTimers[idx]) {
+        let ebul = document.createElement('div')
+        ebul.className = 'bullet'
         enemyBullets.push({
+          elem: ebul,
           x: enemy.x + C.enemyWidth / 2 - C.bulletSize / 2,
           y: enemy.y + C.enemyHeight,
         });

@@ -12,12 +12,15 @@ body {
 
 #player{
     position: absolute;
-    top:340px;
-    left:180px;
+    top: 0;
+    left: 0;
     width:50px;
     height:110px;
     background-image: url('/images/ship2.png');
     background-size:cover;
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translate3d(180px, 340px, 0);
 }
 
 .enemy {
@@ -25,18 +28,28 @@ body {
   width: calc(435px * 0.2);
   height: calc(319px * 0.2);
   position: absolute;
+  top: 0;
+  left: 0;
   background-position: 0 0;
   background-repeat: no-repeat;
   background-size: calc(435px * 6 *0.2) calc(319px*6*0.2);
+  will-change: transform, background-position;
+  backface-visibility: hidden;
+  contain: layout style paint;
 }
 
 .bullet {
     position: absolute;
+    top: 0;
+    left: 0;
     width: 10px;
     height: 10px;
     background: #ffdd57;
     border-radius: 50%;
     box-shadow: 0 0 6px rgba(255,221,87,.9);
+    will-change: transform;
+    backface-visibility: hidden;
+    contain: layout style paint;
 }
 
 #score{
@@ -165,6 +178,8 @@ body {
     border:1px solid #000;
     /* background-color: #fff; */
     background: linear-gradient(to bottom, #000000 0%, #0a0a1a 50%, #000000 100%);
+    contain: layout style paint;
+    transform: translateZ(0);
 }
 
 

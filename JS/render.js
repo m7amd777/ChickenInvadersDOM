@@ -68,29 +68,26 @@ function renderPlayer(playerX, playerY) {
     player.id = "player";
     gameScreen.appendChild(player);
   }
-  player.style.left = playerX + "px";
-  player.style.top = playerY + "px";
+  player.style.transform = `translate3d(${playerX}px, ${playerY}px, 0)`;
 }
 
 function renderBullets(bullets) {
   bullets.forEach((b) => {
-    const e = document.createElement("div");
-    e.className = "bullet";
-    e.style.left = b.x + "px";
-    e.style.top = b.y + "px";
-    gameScreen.appendChild(e);
+    b.elem.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
+    if (!b.elem.parentNode) {
+      gameScreen.appendChild(b.elem);
+    }
   });
 }
 
 function renderEnemyBullets(enemyBullets) {
   enemyBullets.forEach((b) => {
-    const e = document.createElement("div");
-    e.className = "bullet";
-    e.style.left = b.x + "px";
-    e.style.top = b.y + "px";
-    e.style.background = "#fff";
-    e.style.boxShadow = "0 0 6px rgba(255,0,85,0.9)";
-    gameScreen.appendChild(e);
+    b.elem.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
+    b.elem.style.background = "#fff";
+    b.elem.style.boxShadow = "0 0 6px rgba(255,0,85,0.9)";
+    if (!b.elem.parentNode) {
+      gameScreen.appendChild(b.elem);
+    }
   });
 }
 
@@ -102,12 +99,9 @@ function renderEnemies(enemies) {
     row * C.sprite_height * C.sprite_scale
   }px`;
   enemies.forEach((enemy) => {
-    // const el = document.createElement("div");
-    // el.className = "enemy";
-    enemy.elem.style.left = enemy.x + "px";
-    enemy.elem.style.top = enemy.y + "px";
+    enemy.elem.style.transform = `translate3d(${enemy.x}px, ${enemy.y}px, 0)`;
     enemy.elem.style.backgroundPosition = pos;
-    if(!enemy.elem.parentNode) {
+    if (!enemy.elem.parentNode) {
       gameScreen.appendChild(enemy.elem);
     }
   });
