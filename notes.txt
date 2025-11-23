@@ -4,3 +4,13 @@ added a 3 min time
 also a wave if he shoot all the targets
 added a dealy between each bullet 
 make the chicken shoot randmoly ( need to be fixed more)
+
+
+
+
+issues to resolve:
+mmake the animation independent of the FPS - done
+jitter, by changing the animations - to check
+make an independent space themed background
+push the chicken a bit down for the position so that they can become below the base
+measure finally the performance

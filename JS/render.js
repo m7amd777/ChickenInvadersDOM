@@ -4,6 +4,45 @@ const gameScreen = document.getElementById("game-screen");
 const scoreElement = document.getElementById("score");
 const livesElement = document.getElementById("lives");
 
+// Sprite animation state (runs independently at a target FPS)
+let spriteIndex = 0;
+let spriteRafId = null;
+let spriteAccumulator = 0;
+let spriteLastTs = 0;
+const SPRITE_FPS = 30;
+const SPRITE_INTERVAL = 1000 / SPRITE_FPS;
+const TOTAL_SPRITE_FRAMES = C.sprite_boxes * C.sprite_boxes;
+
+function spriteTick(ts) {
+  if (!spriteLastTs) spriteLastTs = ts;
+  const dt = ts - spriteLastTs;
+  spriteLastTs = ts;
+
+  spriteAccumulator += dt;
+  while (spriteAccumulator >= SPRITE_INTERVAL) {
+    spriteIndex = (spriteIndex + 1) % TOTAL_SPRITE_FRAMES;
+    spriteAccumulator -= SPRITE_INTERVAL;
+  }
+
+  spriteRafId = requestAnimationFrame(spriteTick);
+}
+
+function startSpriteAnimation() {
+  stopSpriteAnimation();
+  spriteAccumulator = 0;
+  spriteLastTs = 0;
+  spriteRafId = requestAnimationFrame(spriteTick);
+}
+
+function stopSpriteAnimation() {
+  if (spriteRafId != null) {
+    cancelAnimationFrame(spriteRafId);
+    spriteRafId = null;
+  }
+  spriteAccumulator = 0;
+  spriteLastTs = 0;
+}
+
 function clearScreenKeepPlayer() {
   const player = document.getElementById("player");
   gameScreen.innerHTML = "";
@@ -49,13 +88,16 @@ function renderEnemyBullets(enemyBullets) {
     e.className = "bullet";
     e.style.left = b.x + "px";
     e.style.top = b.y + "px";
-    e.style.background = "#ff0055";
+    e.style.background = "#fff";
     e.style.boxShadow = "0 0 6px rgba(255,0,85,0.9)";
     gameScreen.appendChild(e);
   });
 }
 
-function renderEnemies(enemies, row, col) {
+function renderEnemies(enemies) {
+  // compute current sprite frame from internal timer
+  const col = spriteIndex % C.sprite_boxes;
+  const row = Math.floor(spriteIndex / C.sprite_boxes);
   const pos = `-${col * C.sprite_width * C.sprite_scale}px -${
     row * C.sprite_height * C.sprite_scale
   }px`;
@@ -88,5 +130,7 @@ export {
   renderEnemyBullets,
   renderEnemies,
   renderHUD,
+  startSpriteAnimation,
+  stopSpriteAnimation,
   // createRandomStar,
 };
