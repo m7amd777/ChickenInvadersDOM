@@ -20,7 +20,7 @@ let enemyShootTimers = [];
 let enemyDisplacement = 70;
 
 let score = 0;
-let lives = 10000;
+let lives = 5;
 let wave = 1;
 
 // Shooting timing
