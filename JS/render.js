@@ -68,12 +68,14 @@ function renderPlayer(playerX, playerY) {
     player.id = "player";
     gameScreen.appendChild(player);
   }
-  player.style.transform = `translate3d(${playerX}px, ${playerY}px, 0)`;
+  player.style.left = playerX + "px";
+  player.style.top = playerY + "px";
 }
 
 function renderBullets(bullets) {
   bullets.forEach((b) => {
-    b.elem.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
+    b.elem.style.left = b.x + "px";
+    b.elem.style.top = b.y + "px";
     if (!b.elem.parentNode) {
       gameScreen.appendChild(b.elem);
     }
@@ -82,7 +84,8 @@ function renderBullets(bullets) {
 
 function renderEnemyBullets(enemyBullets) {
   enemyBullets.forEach((b) => {
-    b.elem.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
+    b.elem.style.left = b.x + "px";
+    b.elem.style.top = b.y + "px";
     b.elem.style.background = "#fff";
     b.elem.style.boxShadow = "0 0 6px rgba(255,0,85,0.9)";
     if (!b.elem.parentNode) {
@@ -99,7 +102,8 @@ function renderEnemies(enemies) {
     row * C.sprite_height * C.sprite_scale
   }px`;
   enemies.forEach((enemy) => {
-    enemy.elem.style.transform = `translate3d(${enemy.x}px, ${enemy.y}px, 0)`;
+    enemy.elem.style.left = enemy.x + "px";
+    enemy.elem.style.top = enemy.y + "px";
     enemy.elem.style.backgroundPosition = pos;
     if (!enemy.elem.parentNode) {
       gameScreen.appendChild(enemy.elem);
