@@ -40,7 +40,10 @@ function initializeEnemies() {
 
   for (let row = 0; row < C.enemyRows; row++) {
     for (let col = 0; col < C.enemyCols; col++) {
+      let element = document.createElement("div");
+      element.className = "enemy";
       enemies.push({
+        elem: element,
         x: startX + col * (C.enemyWidth + C.enemySpacing),
         y:
           C.enemyStartY +

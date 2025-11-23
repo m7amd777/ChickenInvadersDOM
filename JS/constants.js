@@ -1,6 +1,6 @@
 const C = {
   gameWidth: 1000,
-  gameHeight: 1000,
+  gameHeight: 800,
   playerSize: 60,
   bulletSize: 10,
   enemySize: 40,
@@ -19,7 +19,7 @@ const C = {
   enemyBulletSpeed: 4,
 
   enemyRows: 3,
-  enemyCols: 6,
+  enemyCols: 5,
   enemySpacing: 20,
   enemyStartY: -200,
   enemyTargetY: 50,

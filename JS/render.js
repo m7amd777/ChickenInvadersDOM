@@ -102,12 +102,14 @@ function renderEnemies(enemies) {
     row * C.sprite_height * C.sprite_scale
   }px`;
   enemies.forEach((enemy) => {
-    const el = document.createElement("div");
-    el.className = "enemy";
-    el.style.left = enemy.x + "px";
-    el.style.top = enemy.y + "px";
-    el.style.backgroundPosition = pos;
-    gameScreen.appendChild(el);
+    // const el = document.createElement("div");
+    // el.className = "enemy";
+    enemy.elem.style.left = enemy.x + "px";
+    enemy.elem.style.top = enemy.y + "px";
+    enemy.elem.style.backgroundPosition = pos;
+    if(!enemy.elem.parentNode) {
+      gameScreen.appendChild(enemy.elem);
+    }
   });
 }
 
