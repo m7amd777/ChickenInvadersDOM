@@ -17,6 +17,7 @@ let enemies = [];
 let enemyDirection = 1;
 let enemyFormationReached = false;
 let enemyShootTimers = [];
+let enemyDisplacement = 70;
 
 let score = 0;
 let lives = 10000;
@@ -41,8 +42,14 @@ function initializeEnemies() {
     for (let col = 0; col < C.enemyCols; col++) {
       enemies.push({
         x: startX + col * (C.enemyWidth + C.enemySpacing),
-        y: C.enemyStartY + row * (C.enemyHeight + C.enemySpacing),
-        targetY: C.enemyTargetY + row * (C.enemyHeight + C.enemySpacing),
+        y:
+          C.enemyStartY +
+          enemyDisplacement +
+          row * (C.enemyHeight + C.enemySpacing),
+        targetY:
+          C.enemyTargetY +
+          enemyDisplacement +
+          row * (C.enemyHeight + C.enemySpacing),
       });
       enemyShootTimers.push(Date.now() + Math.random() * shootingDelay);
     }

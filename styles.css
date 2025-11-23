@@ -6,7 +6,7 @@ body {
     height: 100vh;
     margin:0;
     background-color: #fff;
-    font-family: Arial, Helvetica, sans-serif;    
+    font-family: 'Science Gothic',Arial, Helvetica, sans-serif;    
 }
 
 
@@ -15,8 +15,8 @@ body {
     top:340px;
     left:180px;
     width:50px;
-    height:60px;
-    background-image: url('/images/ship.png');
+    height:110px;
+    background-image: url('/images/ship2.png');
     background-size:cover;
 }
 
