@@ -68,6 +68,9 @@ const finalScoreElement = document.getElementById("final-score");
 const wavesReachedElement = document.getElementById("waves-reached");
 const timeSurvivedElement = document.getElementById("time-survived");
 
+// Color cycling for pause menu button
+let colorHue = 0;
+
 // Expose menu toggle to input module
 window.toggleMenu = toggleMenu;
 window.menuVisible = false;
@@ -124,6 +127,26 @@ function gameLoop(currentTime) {
   if (accumulator >= frameInterval) {
     if (gameStarted && !paused && !menuVisible) {
       updateGame(deltaTime);
+    } else {
+      //increasing the normal frames
+      frameCount++;
+      const now = Date.now();
+      if (now - lastFpsUpdate >= 1000) {
+        fps = Math.round(frameCount / ((now - lastFpsUpdate) / 1000));
+        frameCount = 0;
+        lastFpsUpdate = now;
+
+        // Log FPS to console for monitoring
+        console.log(`aCurrent FPS: ${fps}, Target: ${targetFPS}+`);
+      }
+
+      // Cycle button color when paused
+      if (paused && continueBtn) {
+        colorHue = (colorHue + 2) % 360;
+        continueBtn.style.backgroundColor = `hsl(${colorHue}, 70%, 50%)`;
+      }
+
+      updateTimer();
     }
     accumulator -= frameInterval;
   }
@@ -218,6 +241,7 @@ function showPauseMenu() {
   if (typeof window.resetAllKeys === "function") {
     window.resetAllKeys();
   }
+  Render.stopSpriteAnimation();
 }
 
 function hidePauseMenu() {
@@ -234,6 +258,7 @@ function hidePauseMenu() {
   if (typeof window.resetAllKeys === "function") {
     window.resetAllKeys();
   }
+  Render.startSpriteAnimation();
 }
 
 function showGameOverMenu() {
