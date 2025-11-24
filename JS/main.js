@@ -158,8 +158,8 @@ function updateGame(deltaTime) {
   updateTimer();
 
   // Pass deltaTime to entities for smooth, framerate-independent motion
-  Render.clearScreenKeepPlayer();
-  Entities.movePlayer(deltaTime);
+  // Render.clearScreenKeepPlayer();
+  Entities.movePlayer(deltaTime);         
   Entities.moveBullets(deltaTime);
   Entities.moveEnemies(deltaTime);
   Entities.enemyShoot(deltaTime);
