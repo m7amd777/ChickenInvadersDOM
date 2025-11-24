@@ -20,12 +20,12 @@ const C = {
 
   enemyRows: 3,
   enemyCols: 5,
-  enemySpacing: 20,
+  enemySpacing: 40,
   enemyStartY: -200,
   enemyTargetY: 50,
 
   shootingWindowDuration: 5000,
-  baseShootingDelay: 2000,
+  baseShootingDelay: 4000,
 
   gameDuration: 180,
 };

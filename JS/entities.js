@@ -110,7 +110,13 @@ function shoot() {
 }
 
 function moveBullets() {
-  bullets = bullets.filter((b) => b.y > 0);
+  bullets = bullets.filter((b) => {
+    const onScreen = b.y > 0;
+    if (!onScreen && b.elem && b.elem.parentNode) {
+      b.elem.parentNode.removeChild(b.elem);
+    }
+    return onScreen;
+  });
   bullets.forEach((b) => (b.y -= C.bulletSpeed));
 }
 
@@ -140,7 +146,14 @@ function moveEnemies() {
       enemies.forEach((e) => (e.x += enemyDirection * C.enemyHorizontalSpeed));
     }
   }
-  enemies = enemies.filter((e) => e.y < C.gameHeight + 100);
+  enemies = enemies.filter((e, idx) => {
+    const onScreen = e.y < C.gameHeight + 100;
+    if (!onScreen && e.elem && e.elem.parentNode) {
+      e.elem.parentNode.removeChild(e.elem);
+      enemyShootTimers.splice(idx, 1);
+    }
+    return onScreen;
+  });
 }
 
 function enemyShoot() {
@@ -167,57 +180,87 @@ function enemyShoot() {
 }
 
 function moveEnemyBullets() {
-  enemyBullets = enemyBullets.filter((b) => b.y < C.gameHeight);
+  enemyBullets = enemyBullets.filter((b) => {
+    const onScreen = b.y < C.gameHeight;
+    if (!onScreen && b.elem && b.elem.parentNode) {
+      b.elem.parentNode.removeChild(b.elem);
+    }
+    return onScreen;
+  });
   enemyBullets.forEach((b) => (b.y += C.enemyBulletSpeed));
 }
 
 function checkCollisions(onWaveCleared, onGameOver) {
-  // player bullets -> enemies
-  bullets.forEach((bullet, bi) => {
-    enemies.forEach((enemy, ei) => {
+  // player bullets -> enemies (use reverse loop for safe removal)
+  for (let bi = bullets.length - 1; bi >= 0; bi--) {
+    const bullet = bullets[bi];
+    for (let ei = enemies.length - 1; ei >= 0; ei--) {
+      const enemy = enemies[ei];
       if (
         bullet.x < enemy.x + C.enemyWidth &&
         bullet.x + C.bulletSize > enemy.x &&
         bullet.y < enemy.y + C.enemyHeight &&
         bullet.y + C.bulletSize > enemy.y
       ) {
+        // Remove DOM elements
+        if (bullet.elem && bullet.elem.parentNode) {
+          bullet.elem.parentNode.removeChild(bullet.elem);
+        }
+        if (enemy.elem && enemy.elem.parentNode) {
+          enemy.elem.parentNode.removeChild(enemy.elem);
+        }
+
         bullets.splice(bi, 1);
         enemies.splice(ei, 1);
         enemyShootTimers.splice(ei, 1);
         score++;
+
         if (enemies.length === 0) {
           wave++;
           initializeEnemies();
           if (typeof onWaveCleared === "function") onWaveCleared();
         }
+        break; // Bullet destroyed, exit inner loop
       }
-    });
-  });
+    }
+  }
 
-  // enemy bullets -> player
-  enemyBullets.forEach((b, bi) => {
+  // enemy bullets -> player (reverse loop)
+  for (let bi = enemyBullets.length - 1; bi >= 0; bi--) {
+    const b = enemyBullets[bi];
     if (
       b.x < playerX + C.playerSize &&
       b.x + C.bulletSize > playerX &&
       b.y < playerY + C.playerSize &&
       b.y + C.bulletSize > playerY
     ) {
+      // Remove DOM element
+      if (b.elem && b.elem.parentNode) {
+        b.elem.parentNode.removeChild(b.elem);
+      }
+
       enemyBullets.splice(bi, 1);
       lives--;
       if (lives <= 0) {
         if (typeof onGameOver === "function") onGameOver();
       }
     }
-  });
+  }
 
-  // player <-> enemy collisions
-  enemies.forEach((enemy, ei) => {
+  // player <-> enemy collisions (reverse loop)
+  for (let ei = enemies.length - 1; ei >= 0; ei--) {
+    const enemy = enemies[ei];
     if (
       playerX + C.playerSize > enemy.x &&
       playerX < enemy.x + C.enemyWidth &&
       playerY < enemy.y + C.enemyHeight &&
       playerY + C.playerSize > enemy.y
     ) {
+      // Remove DOM element
+      if (enemy.elem && enemy.elem.parentNode) {
+        enemy.elem.parentNode.removeChild(enemy.elem);
+      }
+
       enemies.splice(ei, 1);
       enemyShootTimers.splice(ei, 1);
       lives--;
@@ -225,7 +268,7 @@ function checkCollisions(onWaveCleared, onGameOver) {
         if (typeof onGameOver === "function") onGameOver();
       }
     }
-  });
+  }
 }
 
 const Entities = {
