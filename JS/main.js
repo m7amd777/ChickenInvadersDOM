@@ -158,8 +158,9 @@ function gameLoop(currentTime) {
 function updateTimer() {
   const now = Date.now();
   if (now - lastTimerUpdate >= 1000) {
-    if (!paused) {
-      timeRemaining--;
+    // Only advance timer during active gameplay
+    if (!paused && gameStarted && !menuVisible) {
+      timeRemaining = Math.max(0, timeRemaining - 1);
       if (timeRemaining <= 0) endGame();
     }
     lastTimerUpdate = now;
